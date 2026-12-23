@@ -7,18 +7,18 @@ import Entity.User;
 import Enums.TransactionType;
 import Repository.TransactionRepository;
 
-import javax.sound.sampled.Port;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public class UserTransactionService implements TransactionService {
     private TransactionRepository transactionRepository;
     private UserService userService;
     private StockService stockService;
-    public UserTransactionService(TransactionRepository transactionRepository,UserService userService,StockService stockService) {
+    public UserTransactionService(TransactionRepository transactionRepository, UserService userService, StockServiceImpl stockServiceImpl) {
         this.transactionRepository = transactionRepository;
         this.userService = userService;
-        this.stockService = stockService;
+        this.stockService = stockServiceImpl;
     }
     @Override
     public List<Transaction> getTransactions() {
@@ -59,8 +59,11 @@ public class UserTransactionService implements TransactionService {
             throw new RuntimeException("Quantity should be greater than 0");
         }
         Portfolio portfolio = user.getPortfolio();
-        int holdedquantity = portfolio.getHoldingByStockSymbol(stockSymbol);
-
+        Optional<Integer> stockQuanity = portfolio.getHoldingByStockSymbol(stockSymbol);
+        int holdedquantity=0;
+        if(stockQuanity.isPresent()){
+            holdedquantity = stockQuanity.get();
+        }
         if(holdedquantity<quantity){
             throw new RuntimeException("Provided Sell quantity is greater that available quantity");
         }

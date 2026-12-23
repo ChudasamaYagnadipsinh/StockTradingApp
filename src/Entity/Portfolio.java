@@ -3,6 +3,7 @@ package Entity;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public class Portfolio {
     private BigDecimal availableFund;
@@ -30,8 +31,8 @@ public class Portfolio {
     public Map<String, Integer> getHoldings() {
         return Map.copyOf(holdings);
     }
-    public Integer getHoldingByStockSymbol(String stockSymbol) {
-        return  holdings.get(stockSymbol);
+    public Optional<Integer> getHoldingByStockSymbol(String stockSymbol) {
+        return Optional.of(holdings.get(stockSymbol));
     }
     public void addHolding(String stockSymbol, int stockQuantity) {
             holdings.merge(stockSymbol, stockQuantity, Math::addExact);
