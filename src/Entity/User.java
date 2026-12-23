@@ -11,12 +11,12 @@ public class User {
     private String password;
     private Portfolio portfolio;
 
-    public User(int id, String name, String email, String password) {
+    public User(int id, String name, String email, String password,BigDecimal availableFund) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.password = password;
-        this.portfolio = new Portfolio(BigDecimal.ZERO);
+        this.portfolio = new Portfolio(availableFund);
     }
 
     public int getId() {

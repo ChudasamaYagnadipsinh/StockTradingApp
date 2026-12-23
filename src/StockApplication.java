@@ -166,24 +166,52 @@ public class StockApplication {
         }
     }
 
-    public void increaseFunds(){}
+    public void increaseFunds(){
+        while(true) {
+            try{
+                System.out.print("Enter amount You want to Add OR zero(0) FOR BACK: ");
+                BigDecimal amount = sc.nextBigDecimal();
+
+                if(amount.compareTo(BigDecimal.ZERO)==0){
+                    showUserPortfolio();
+                }
+                System.out.print("Confirm (Y) : ");
+                char isConfirm = sc.next().charAt(0);
+
+                if(isConfirm == 'Y') {
+                    boolean isFundsAdded = transactionService.increaseAvailabaleFunds(amount, logedInUser);
+                    if(isFundsAdded){
+                        showUserPortfolio();
+                    }else{
+                        System.out.println("Funds not added please try again");
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+    }
     public void handleLogout(){
         logedInUser = null;
-        handleLogin();
+        start();
     }
 
     public void handlePurchase(String stockSymbol,BigDecimal stockPrice){
 
         while(true) {
             int stockQuantity = 0;
-            System.out.println("Enter stock quantity : ");
+            System.out.println("Enter stock quantity OR Zero to go Back: ");
             stockQuantity = sc.nextInt();
+            if(stockQuantity==0){
+                showUserPortfolio();
+            }
 
             try{
-               boolean isTransactionSuccessful =  transactionService.buyStock(stockSymbol,stockPrice,stockQuantity,logedInUser);
-               if(isTransactionSuccessful){
+               boolean isTransactionSuccessfull =  transactionService.buyStock(stockSymbol,stockPrice,stockQuantity,logedInUser);
+               if(isTransactionSuccessfull){
                    System.out.println("Stock has been successfully purchased");
-                   showUserPortfolio();
+                   showMarket();
                }
             }catch(Exception e){
                 System.out.println(e.getMessage());
@@ -193,14 +221,17 @@ public class StockApplication {
     public void handleSell(String stockSymbol,BigDecimal stockPrice){
         while(true){
             int quantity = 0;
-            System.out.print("Enter stock quantity : ");
+            System.out.print("Enter stock quantity OR Zero to go Back: ");
             quantity = sc.nextInt();
+            if(quantity==0){
+                showUserPortfolio();
+            }
 
             try{
-              boolean isTransactionSuccessful=  transactionService.sellStock(stockSymbol,stockPrice,quantity,logedInUser);
-              if(isTransactionSuccessful){
+              boolean isTransactionSuccessfull=  transactionService.sellStock(stockSymbol,stockPrice,quantity,logedInUser);
+              if(isTransactionSuccessfull){
                   System.out.println("Stock has been successfully sold");
-                  showUserPortfolio();
+                  showMarket();
               }else{
                   throw new RuntimeException("Unable to sell stock");
               }

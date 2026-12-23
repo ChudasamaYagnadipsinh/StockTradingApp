@@ -12,4 +12,5 @@ public interface TransactionService {
     public void addTransaction(Transaction transaction);
     public boolean buyStock(String stockSymbol, BigDecimal buyingPrice, int quantity, User user);
     public boolean sellStock(String stockSymbol, BigDecimal sellingPrice, int quantity, User user);
+    public boolean increaseAvailabaleFunds(BigDecimal amount,User user);
 }
