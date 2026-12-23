@@ -72,4 +72,12 @@ public class UserTransactionService implements TransactionService {
         addTransaction(transaction);
         return true;
     }
+    @Override
+    public boolean increaseAvailabaleFunds(BigDecimal amount,User user){
+        if(amount.compareTo(BigDecimal.ZERO)<=0){
+            throw new RuntimeException("Amount should be greater than 0");
+        }
+        user.getPortfolio().increaseAvailableFund(amount);
+        return true;
+    }
 }
