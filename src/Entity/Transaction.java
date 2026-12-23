@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Transaction {
-    private int id;
     private Stock stock;
     private TransactionType transactionType;
     private int stockQuantity;
