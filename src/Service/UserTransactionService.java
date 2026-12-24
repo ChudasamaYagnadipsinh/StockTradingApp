@@ -9,29 +9,20 @@ import Repository.TransactionRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 public class UserTransactionService implements TransactionService {
-    private TransactionRepository transactionRepository;
-    private UserService userService;
-    private StockService stockService;
-    public UserTransactionService(TransactionRepository transactionRepository, UserService userService, StockServiceImpl stockServiceImpl) {
+    private final TransactionRepository transactionRepository;
+    private final StockService stockService;
+    public UserTransactionService(TransactionRepository transactionRepository, StockService stockService) {
         this.transactionRepository = transactionRepository;
-        this.userService = userService;
-        this.stockService = stockServiceImpl;
+        this.stockService = stockService;
     }
-    @Override
-    public List<Transaction> getTransactions() {
-        return null;
-    }
-
     @Override
     public List<Transaction> getTransactionsByUserId(int userId) {
-        return transactionRepository.getTransactionsByuserId(userId);
+        return transactionRepository.getTransactionsByUserId(userId);
     }
 
-    @Override
-    public void addTransaction(Transaction transaction) {
+    private void addTransaction(Transaction transaction) {
         transactionRepository.addTransaction(transaction);
     }
 
@@ -43,14 +34,14 @@ public class UserTransactionService implements TransactionService {
         BigDecimal buyingPrice = stockService.getStockPrice(stockSymbol);
         BigDecimal purchaseAmount = buyingPrice.multiply(BigDecimal.valueOf(quantity));
         Portfolio portfolio = user.getPortfolio();
-        if(portfolio.getAvailableFund().compareTo(purchaseAmount)<=0){
+        if(portfolio.getAvailableFund().compareTo(purchaseAmount)<0){
             throw new RuntimeException("Insufficient fund");
         }
-        portfolio.addHolding(stockSymbol,quantity);
-        portfolio.decreaseAvailableFund(purchaseAmount);
         Stock stock = stockService.getStock(stockSymbol);
         Transaction transaction = new Transaction(stock, TransactionType.BUY,quantity,buyingPrice, user.getId(),purchaseAmount);
         addTransaction(transaction);
+        portfolio.addHolding(stockSymbol,quantity);
+        portfolio.decreaseAvailableFund(purchaseAmount);
     }
 
     @Override
@@ -66,11 +57,11 @@ public class UserTransactionService implements TransactionService {
             throw new RuntimeException("Provided Sell quantity is greater that available quantity");
         }
         BigDecimal sellingAmount = sellingPrice.multiply(BigDecimal.valueOf(quantity));
-        portfolio.removeHolding(stockSymbol,quantity);
-        portfolio.increaseAvailableFund(sellingAmount);
         Stock stock =  stockService.getStock(stockSymbol);
         Transaction transaction = new Transaction(stock,TransactionType.SELL,quantity,sellingPrice, user.getId(),sellingAmount);
         addTransaction(transaction);
+        portfolio.removeHolding(stockSymbol,quantity);
+        portfolio.increaseAvailableFund(sellingAmount);
     }
     @Override
     public void increaseAvailabaleFunds(BigDecimal amount,User user){
