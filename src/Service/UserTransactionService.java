@@ -36,10 +36,11 @@ public class UserTransactionService implements TransactionService {
     }
 
     @Override
-    public boolean buyStock(String stockSymbol, BigDecimal buyingPrice, int quantity,User user){
+    public void buyStock(String stockSymbol,int quantity,User user){
         if(quantity<=0){
             throw new RuntimeException("Quantity should be greater than 0");
         }
+        BigDecimal buyingPrice = stockService.getStockPrice(stockSymbol);
         BigDecimal purchaseAmount = buyingPrice.multiply(BigDecimal.valueOf(quantity));
         Portfolio portfolio = user.getPortfolio();
         if(portfolio.getAvailableFund().compareTo(purchaseAmount)<=0){
@@ -50,21 +51,18 @@ public class UserTransactionService implements TransactionService {
         Stock stock = stockService.getStock(stockSymbol);
         Transaction transaction = new Transaction(stock, TransactionType.BUY,quantity,buyingPrice, user.getId(),purchaseAmount);
         addTransaction(transaction);
-        return true;
     }
 
     @Override
-    public boolean sellStock(String stockSymbol, BigDecimal sellingPrice, int quantity, User user){
+    public void sellStock(String stockSymbol, int quantity, User user){
         if(quantity<=0){
             throw new RuntimeException("Quantity should be greater than 0");
         }
+        BigDecimal sellingPrice = stockService.getStockPrice(stockSymbol);
         Portfolio portfolio = user.getPortfolio();
-        Optional<Integer> stockQuanity = portfolio.getHoldingByStockSymbol(stockSymbol);
-        int holdedquantity=0;
-        if(stockQuanity.isPresent()){
-            holdedquantity = stockQuanity.get();
-        }
-        if(holdedquantity<quantity){
+        int heldQuantity= portfolio.getHoldingByStockSymbol(stockSymbol).orElse(0);
+
+        if(heldQuantity<quantity){
             throw new RuntimeException("Provided Sell quantity is greater that available quantity");
         }
         BigDecimal sellingAmount = sellingPrice.multiply(BigDecimal.valueOf(quantity));
@@ -73,14 +71,12 @@ public class UserTransactionService implements TransactionService {
         Stock stock =  stockService.getStock(stockSymbol);
         Transaction transaction = new Transaction(stock,TransactionType.SELL,quantity,sellingPrice, user.getId(),sellingAmount);
         addTransaction(transaction);
-        return true;
     }
     @Override
-    public boolean increaseAvailabaleFunds(BigDecimal amount,User user){
+    public void increaseAvailabaleFunds(BigDecimal amount,User user){
         if(amount.compareTo(BigDecimal.ZERO)<=0){
             throw new RuntimeException("Amount should be greater than 0");
         }
         user.getPortfolio().increaseAvailableFund(amount);
-        return true;
     }
 }

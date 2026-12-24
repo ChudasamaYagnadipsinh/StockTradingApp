@@ -6,14 +6,13 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Transaction {
-    private Stock stock;
-    private TransactionType transactionType;
-    private int stockQuantity;
-    private BigDecimal stockPrice;
-    private BigDecimal buyingPrice;
-    private BigDecimal transactionAmount;
-    private LocalDateTime transactionDate;
-    private int userId;
+    private final Stock stock;
+    private final TransactionType transactionType;
+    private final int stockQuantity;
+    private final BigDecimal stockPrice;
+    private final BigDecimal transactionAmount;
+    private final LocalDateTime transactionDate;
+    private final int userId;
 
     public Transaction(Stock stock, TransactionType transactionType, int stockQuantity,BigDecimal stockCurruntPrice,int userId,BigDecimal transactionAmount) {
         this.stock = stock;

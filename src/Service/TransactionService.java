@@ -10,7 +10,7 @@ public interface TransactionService {
     public List<Transaction> getTransactions();
     public List<Transaction> getTransactionsByUserId(int userId);
     public void addTransaction(Transaction transaction);
-    public boolean buyStock(String stockSymbol, BigDecimal buyingPrice, int quantity, User user);
-    public boolean sellStock(String stockSymbol, BigDecimal sellingPrice, int quantity, User user);
-    public boolean increaseAvailabaleFunds(BigDecimal amount,User user);
+    public void buyStock(String stockSymbol, int quantity, User user);
+    public void sellStock(String stockSymbol,  int quantity, User user);
+    public void increaseAvailabaleFunds(BigDecimal amount,User user);
 }
