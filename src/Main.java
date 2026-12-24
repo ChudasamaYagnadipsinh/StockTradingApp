@@ -1,6 +1,7 @@
 import Helper.StockValueGenerator;
 import Repository.StockRepository;
 import Repository.TransactionRepository;
+import Repository.UserRepository;
 import Service.StockServiceImpl;
 import Service.UserService;
 import Service.UserTransactionService;
@@ -12,11 +13,12 @@ import java.util.concurrent.TimeUnit;
 public class Main {
     public static void main(String[] args) {
         System.out.println("Stock Trading app");
-        UserService userService = new UserService();
+        UserRepository userRepository = new UserRepository();
+        UserService userService = new UserService(userRepository);
         StockRepository stockRepository = new StockRepository();
         StockServiceImpl stockServiceImpl = new StockServiceImpl(stockRepository);
         TransactionRepository transactionRepository = new TransactionRepository();
-        UserTransactionService transactionService = new UserTransactionService(transactionRepository,userService, stockServiceImpl);
+        UserTransactionService transactionService = new UserTransactionService(transactionRepository, stockServiceImpl);
 
         stockRepository.clearAllFiles();
         StockValueGenerator stockValueGenerator = new StockValueGenerator();
