@@ -2,9 +2,7 @@ package Repository;
 
 import Entity.Stock;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -75,8 +73,8 @@ public class StockRepository {
             BigDecimal price = new BigDecimal(lineArray[0].trim());
             br.close();
             return price;
-        } catch (Exception e) {
-            System.err.println("Error while reading stock prices.");
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
         }
         return null;
     }

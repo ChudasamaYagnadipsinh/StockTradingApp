@@ -8,7 +8,7 @@ import java.util.Optional;
 public class Portfolio {
     private BigDecimal availableFund;
 
-    private Map<String, Integer> holdings;
+    private final Map<String, Integer> holdings;
 
     public Portfolio(BigDecimal availableFund) {
         this.availableFund = availableFund;
@@ -19,15 +19,17 @@ public class Portfolio {
         return availableFund;
     }
 
-    public void setAvailableFund(BigDecimal availableFund) {
-        this.availableFund = availableFund;
-    }
-
     public void increaseAvailableFund(BigDecimal amount) {
+        if(amount.compareTo(BigDecimal.ZERO) < 0){
+            throw new IllegalArgumentException("Amount cannot be negative");
+        }
         this.availableFund = this.availableFund.add(amount);
     }
 
     public void decreaseAvailableFund(BigDecimal amount) {
+        if(amount.compareTo(BigDecimal.ZERO) < 0){
+            throw new IllegalArgumentException("Amount cannot be negative");
+        }
         this.availableFund = this.availableFund.subtract(amount);
     }
 
