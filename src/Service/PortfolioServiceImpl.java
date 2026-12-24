@@ -3,7 +3,6 @@ package Service;
 import Entity.Portfolio;
 import Repository.UserRepository;
 
-import javax.sound.sampled.Port;
 import java.math.BigDecimal;
 
 public class PortfolioServiceImpl implements PortfolioService {
@@ -34,11 +33,17 @@ public class PortfolioServiceImpl implements PortfolioService {
     }
     @Override
     public void addHolding(int userId,String stockSymbol,int quantity) {
+        if(quantity <= 0) {
+            throw  new IllegalArgumentException("Quantity should be Greater Than Zero");
+        }
         Portfolio portfolio = userRepository.getUserPortfolio(userId);
         portfolio.addHolding(stockSymbol,quantity);
     }
     @Override
     public void removeHolding(int userId,String stockSymbol,int quantity) {
+        if(quantity <= 0 && getHeldQuantity(userId,stockSymbol)<quantity) {
+            throw  new IllegalArgumentException("quantity should not be greater than Held quantity");
+        }
         Portfolio portfolio = userRepository.getUserPortfolio(userId);
         portfolio.removeHolding(stockSymbol,quantity);
     }

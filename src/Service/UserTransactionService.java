@@ -1,9 +1,7 @@
 package Service;
 
-import Entity.Portfolio;
 import Entity.Stock;
 import Entity.Transaction;
-import Entity.User;
 import Enums.TransactionType;
 import Repository.TransactionRepository;
 import exceptions.InsufficientFundsException;

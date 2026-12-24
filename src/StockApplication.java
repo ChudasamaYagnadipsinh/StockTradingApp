@@ -34,8 +34,7 @@ public class StockApplication {
             System.out.println("1.Login");
             System.out.println("2.Exit");
             System.out.print("Enter your choice : ");
-            Scanner sc = new Scanner(System.in);
-            int choice = Integer.parseInt(sc.nextLine().trim());
+            int choice = readInt();
 
             switch (choice) {
                 case 1:
@@ -100,7 +99,7 @@ public class StockApplication {
 
             System.out.print("\nEnter your choice : ");
         while (true) {
-            int choice = sc.nextInt();
+            int choice = readInt();
 
             switch (choice) {
                 case 1:
@@ -143,7 +142,7 @@ public class StockApplication {
         System.out.print("\nEnter choice to view stock details : ");
         while (true) {
 
-                int choice = sc.nextInt();
+                int choice = readInt();
 
             switch (choice) {
                 case 0:
@@ -184,7 +183,7 @@ public class StockApplication {
         System.out.print("\nEnter your choice : ");
 
         while (true) {
-            int choice = sc.nextInt();
+            int choice = readInt();
 
             switch (choice) {
                 case 1:
@@ -228,7 +227,7 @@ public class StockApplication {
         System.out.println("\n");
         System.out.print("Enter 0 for Previous menu : ");
         while (true) {
-            int choice = sc.nextInt();
+            int choice =readInt();
             if (choice == 0)
                 showUserPortfolio();
             else
@@ -267,10 +266,9 @@ public class StockApplication {
     public void handlePurchase(String stockSymbol) {
         clearScreen();
         while (true) {
-            sc.nextLine();
             int stockQuantity;
-            System.out.println("Enter stock quantity OR Zero to go Back: ");
-            stockQuantity =sc.nextInt();
+            System.out.print("Enter Stock Quantity Or zero For Back: ");
+            stockQuantity =readInt();
             if (stockQuantity == 0) {
                 showMarket();
             }
@@ -288,8 +286,8 @@ public class StockApplication {
         clearScreen();
         while (true) {
             int quantity = 0;
-            System.out.print("Enter stock quantity OR Zero to go Back: ");
-            quantity = sc.nextInt();
+            System.out.print("Enter Stock Quantity Or zero For Back: ");
+            quantity =readInt();
             if (quantity == 0) {
                 showMarket();
             }
@@ -307,5 +305,16 @@ public class StockApplication {
     public void clearScreen() {
         System.out.print("\033[H\033[2J");
         System.out.flush();
+    }
+
+    private int readInt() {
+        while (true) {
+            String input = sc.nextLine().trim();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
     }
 }
