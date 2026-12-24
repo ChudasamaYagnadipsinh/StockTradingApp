@@ -3,7 +3,7 @@ import Repository.StockRepository;
 import Repository.TransactionRepository;
 import Repository.UserRepository;
 import Service.StockServiceImpl;
-import Service.UserService;
+import Service.UserServiceImpl;
 import Service.UserTransactionService;
 
 import java.util.concurrent.Executors;
@@ -14,7 +14,7 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("Stock Trading app");
         UserRepository userRepository = new UserRepository();
-        UserService userService = new UserService(userRepository);
+        UserServiceImpl userService = new UserServiceImpl(userRepository);
         StockRepository stockRepository = new StockRepository();
         StockServiceImpl stockServiceImpl = new StockServiceImpl(stockRepository);
         TransactionRepository transactionRepository = new TransactionRepository();
@@ -26,6 +26,7 @@ public class Main {
         executor.scheduleAtFixedRate(()-> stockValueGenerator.generateStockValues("TCS.txt"),0,1, TimeUnit.SECONDS);
         executor.scheduleAtFixedRate(()-> stockValueGenerator.generateStockValues("RELIANCE.txt"),0,1, TimeUnit.SECONDS);
         executor.scheduleAtFixedRate(()-> stockValueGenerator.generateStockValues("INFY.txt"),0,1, TimeUnit.SECONDS);
+
 
         StockApplication app = new StockApplication(userService, stockServiceImpl,transactionService);
         app.start();

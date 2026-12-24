@@ -6,7 +6,7 @@ import Entity.Transaction;
 import Entity.User;
 import Enums.TransactionType;
 import Repository.TransactionRepository;
-
+import exceptions.InsufficientFundsException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -29,13 +29,13 @@ public class UserTransactionService implements TransactionService {
     @Override
     public void buyStock(String stockSymbol,int quantity,User user){
         if(quantity<=0){
-            throw new RuntimeException("Quantity should be greater than 0");
+            throw new IllegalArgumentException("Quantity should be greater than 0");
         }
         BigDecimal buyingPrice = stockService.getStockPrice(stockSymbol);
         BigDecimal purchaseAmount = buyingPrice.multiply(BigDecimal.valueOf(quantity));
         Portfolio portfolio = user.getPortfolio();
         if(portfolio.getAvailableFund().compareTo(purchaseAmount)<0){
-            throw new RuntimeException("Insufficient fund");
+            throw new InsufficientFundsException("Insufficient fund");
         }
         Stock stock = stockService.getStock(stockSymbol);
         Transaction transaction = new Transaction(stock, TransactionType.BUY,quantity,buyingPrice, user.getId(),purchaseAmount);
@@ -54,7 +54,7 @@ public class UserTransactionService implements TransactionService {
         int heldQuantity= portfolio.getHoldingByStockSymbol(stockSymbol).orElse(0);
 
         if(heldQuantity<quantity){
-            throw new RuntimeException("Provided Sell quantity is greater that available quantity");
+            throw new IllegalArgumentException("Provided Sell quantity is greater that available quantity");
         }
         BigDecimal sellingAmount = sellingPrice.multiply(BigDecimal.valueOf(quantity));
         Stock stock =  stockService.getStock(stockSymbol);
@@ -66,7 +66,7 @@ public class UserTransactionService implements TransactionService {
     @Override
     public void increaseAvailabaleFunds(BigDecimal amount,User user){
         if(amount.compareTo(BigDecimal.ZERO)<=0){
-            throw new RuntimeException("Amount should be greater than 0");
+            throw new IllegalArgumentException("Amount should be greater than 0");
         }
         user.getPortfolio().increaseAvailableFund(amount);
     }
