@@ -69,6 +69,9 @@ public class StockRepository {
             while ((line=br.readLine()) != null) {
                 lastLine=line;
             }
+            if(lastLine==null){
+                throw new RuntimeException("Price Not Found");
+            }
             String[] lineArray = lastLine.split(",");
             BigDecimal price = new BigDecimal(lineArray[0].trim());
             br.close();

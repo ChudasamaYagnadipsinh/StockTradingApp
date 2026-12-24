@@ -8,7 +8,6 @@ import java.util.List;
 
 public interface TransactionService {
     public List<Transaction> getTransactionsByUserId(int userId);
-    public void buyStock(String stockSymbol, int quantity, User user);
-    public void sellStock(String stockSymbol,  int quantity, User user);
-    public void increaseAvailabaleFunds(BigDecimal amount,User user);
+    public void buyStock(String stockSymbol, int quantity, int userId);
+    public void sellStock(String stockSymbol,  int quantity, int userId);
 }

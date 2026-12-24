@@ -1,5 +1,6 @@
 package Service;
 
+import Entity.Portfolio;
 import Entity.User;
 
 import java.util.Optional;
