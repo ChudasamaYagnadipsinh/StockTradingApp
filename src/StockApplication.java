@@ -15,9 +15,9 @@ import java.util.Scanner;
 
 public class StockApplication {
     Scanner sc = new Scanner(System.in);
-    private UserService userService;
-    private StockServiceImpl stockServiceImpl;
-    private TransactionService transactionService;
+    private final UserService userService;
+    private final StockServiceImpl stockServiceImpl;
+    private final TransactionService transactionService;
     private User logedInUser;
 
     public StockApplication(UserService userService, StockServiceImpl stockService, UserTransactionService transactionService) {
@@ -122,8 +122,8 @@ public class StockApplication {
 
     public void showMarket() {
         clearScreen();
-        Map<String, Stock> stocks = stockServiceImpl.getAllstocks();
-        Map<String, BigDecimal> stockPrices = stockServiceImpl.getAllstockPrices();
+        Map<String, Stock> stocks = stockServiceImpl.getAllStocks();
+        Map<String, BigDecimal> stockPrices = stockServiceImpl.getAllStockPrices();
 
         System.out.println("\n---------- Stock Market ----------\n");
 
@@ -180,9 +180,9 @@ public class StockApplication {
 
             switch (choice) {
                 case 1:
-                    handlePurchase(stockSymbol, stockPrice);
+                    handlePurchase(stockSymbol);
                 case 2:
-                    handleSell(stockSymbol, stockPrice);
+                    handleSell(stockSymbol);
                 case 0:
                     showMarket();
                     break;
@@ -239,12 +239,8 @@ public class StockApplication {
                 char isConfirm = sc.next().charAt(0);
 
                 if (isConfirm == 'Y') {
-                    boolean isFundsAdded = transactionService.increaseAvailabaleFunds(amount, logedInUser);
-                    if (isFundsAdded) {
+                    transactionService.increaseAvailabaleFunds(amount, logedInUser);
                         showUserPortfolio();
-                    } else {
-                        System.out.println("Funds not added please try again");
-                    }
                 }
             } catch (Exception e) {
                 System.out.println(e.getMessage());
@@ -258,7 +254,7 @@ public class StockApplication {
         start();
     }
 
-    public void handlePurchase(String stockSymbol, BigDecimal stockPrice) {
+    public void handlePurchase(String stockSymbol) {
         clearScreen();
         while (true) {
             int stockQuantity = 0;
@@ -269,18 +265,16 @@ public class StockApplication {
             }
 
             try {
-                boolean isTransactionSuccessfull = transactionService.buyStock(stockSymbol, stockPrice, stockQuantity, logedInUser);
-                if (isTransactionSuccessfull) {
+               transactionService.buyStock(stockSymbol, stockQuantity, logedInUser);
                     System.out.println("Stock has been successfully purchased");
                     showMarket();
-                }
             } catch (Exception e) {
                 System.out.println(e.getMessage());
             }
         }
     }
 
-    public void handleSell(String stockSymbol, BigDecimal stockPrice) {
+    public void handleSell(String stockSymbol) {
         clearScreen();
         while (true) {
             int quantity = 0;
@@ -291,13 +285,9 @@ public class StockApplication {
             }
 
             try {
-                boolean isTransactionSuccessfull = transactionService.sellStock(stockSymbol, stockPrice, quantity, logedInUser);
-                if (isTransactionSuccessfull) {
-                    System.out.println("Stock has been successfully sold");
-                    showMarket();
-                } else {
-                    throw new RuntimeException("Unable to sell stock");
-                }
+                 transactionService.sellStock(stockSymbol, quantity, logedInUser);
+                 System.out.println("Stock has been successfully sold");
+                 showMarket();
             } catch (Exception e) {
                 System.out.println(e.getMessage());
             }

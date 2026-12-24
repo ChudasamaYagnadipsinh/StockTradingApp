@@ -32,7 +32,7 @@ public class Portfolio {
         return Map.copyOf(holdings);
     }
     public Optional<Integer> getHoldingByStockSymbol(String stockSymbol) {
-        return Optional.of(holdings.get(stockSymbol));
+        return Optional.ofNullable(holdings.get(stockSymbol));
     }
     public void addHolding(String stockSymbol, int stockQuantity) {
             holdings.merge(stockSymbol, stockQuantity, Math::addExact);
