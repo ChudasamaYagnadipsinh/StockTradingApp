@@ -1,10 +1,10 @@
 package Entity;
 
 public class Stock {
-    public int stockId;
-    public String symbol;
-    public String companyName;
-    public String category;
+    private final int stockId;
+    private final String symbol;
+    private final String companyName;
+    private final String category;
 
     public Stock(int stockId, String symbol, String companyName, String category) {
         this.stockId = stockId;

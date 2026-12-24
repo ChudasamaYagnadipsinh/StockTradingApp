@@ -2,9 +2,7 @@ import Entity.Portfolio;
 import Entity.Stock;
 import Entity.Transaction;
 import Entity.User;
-import Service.StockServiceImpl;
-import Service.TransactionService;
-import Service.UserService;
+import Service.*;
 
 
 import java.math.BigDecimal;
@@ -14,16 +12,20 @@ import java.util.Optional;
 import java.util.Scanner;
 
 public class StockApplication {
-    Scanner sc = new Scanner(System.in);
+    Scanner sc;
     private final UserService userService;
-    private final StockServiceImpl stockServiceImpl;
+    private final StockService stockService;
     private final TransactionService transactionService;
+    private final PortfolioService portfolioService;
     private User logedInUser;
 
-    public StockApplication(UserService userService, StockServiceImpl stockService, TransactionService transactionService) {
+
+    public StockApplication(UserService userService, StockService stockService, TransactionService transactionService,PortfolioService portfolioService) {
         this.userService = userService;
-        this.stockServiceImpl = stockService;
+        this.stockService = stockService;
         this.transactionService = transactionService;
+        this.portfolioService = portfolioService;
+        sc = new Scanner(System.in);
     }
 
     public void start() {
@@ -69,7 +71,7 @@ public class StockApplication {
     public void showUserPortfolio() {
         clearScreen();
 
-            Portfolio userPortfolio = logedInUser.getPortfolio();
+            Portfolio userPortfolio = portfolioService.getUserPortfolio(logedInUser.getId());
 
             System.out.println("\n---------- User Portfolio ----------\n");
 
@@ -98,7 +100,7 @@ public class StockApplication {
 
             System.out.print("\nEnter your choice : ");
         while (true) {
-            int choice = Integer.parseInt(sc.nextLine().trim());
+            int choice = sc.nextInt();
 
             switch (choice) {
                 case 1:
@@ -109,6 +111,7 @@ public class StockApplication {
                     break;
                 case 3:
                     increaseFunds();
+                    break;
                 case 4:
                     handleLogout();
                     break;
@@ -122,8 +125,8 @@ public class StockApplication {
 
     public void showMarket() {
         clearScreen();
-        Map<String, Stock> stocks = stockServiceImpl.getAllStocks();
-        Map<String, BigDecimal> stockPrices = stockServiceImpl.getAllStockPrices();
+        Map<String, Stock> stocks = stockService.getAllStocks();
+        Map<String, BigDecimal> stockPrices = stockService.getAllStockPrices();
 
         System.out.println("\n---------- Stock Market ----------\n");
 
@@ -140,19 +143,24 @@ public class StockApplication {
         System.out.print("\nEnter choice to view stock details : ");
         while (true) {
 
-            int choice = Integer.parseInt(sc.nextLine().trim());
+                int choice = sc.nextInt();
 
             switch (choice) {
                 case 0:
                     showUserPortfolio();
+                    break;
                 case 1:
                     showStockDetails("TCS");
+                    break;
                 case 2:
                     showStockDetails("RELIANCE");
+                    break;
                 case 3:
                     showStockDetails("INFY");
+                    break;
                 default:
                     System.out.print("Enter valid choice : ");
+                    break;
             }
         }
 
@@ -160,8 +168,8 @@ public class StockApplication {
 
     public void showStockDetails(String stockSymbol)  {
         clearScreen();
-        Stock stock = stockServiceImpl.getStock(stockSymbol);
-        BigDecimal stockPrice = stockServiceImpl.getStockPrice(stockSymbol);
+        Stock stock = stockService.getStock(stockSymbol);
+        BigDecimal stockPrice = stockService.getStockPrice(stockSymbol);
         System.out.println("\n---------- Stock Details ----------\n");
 
         System.out.printf("%-15s : %s%n", "Stock Symbol", stockSymbol);
@@ -176,13 +184,15 @@ public class StockApplication {
         System.out.print("\nEnter your choice : ");
 
         while (true) {
-            int choice = Integer.parseInt(sc.nextLine().trim());
+            int choice = sc.nextInt();
 
             switch (choice) {
                 case 1:
                     handlePurchase(stockSymbol);
+                    break;
                 case 2:
                     handleSell(stockSymbol);
+                    break;
                 case 0:
                     showMarket();
                     break;
@@ -218,7 +228,7 @@ public class StockApplication {
         System.out.println("\n");
         System.out.print("Enter 0 for Previous menu : ");
         while (true) {
-            int choice = Integer.parseInt(sc.nextLine().trim());
+            int choice = sc.nextInt();
             if (choice == 0)
                 showUserPortfolio();
             else
@@ -239,8 +249,8 @@ public class StockApplication {
                 char isConfirm = sc.next().charAt(0);
 
                 if (isConfirm == 'Y') {
-                    transactionService.increaseAvailabaleFunds(amount, logedInUser);
-                        showUserPortfolio();
+                    portfolioService.increaseAvailableFunds(logedInUser.getId(),amount);
+                    showUserPortfolio();
                 }
             } catch (Exception e) {
                 System.out.println(e.getMessage());
@@ -260,12 +270,12 @@ public class StockApplication {
             sc.nextLine();
             int stockQuantity;
             System.out.println("Enter stock quantity OR Zero to go Back: ");
-            stockQuantity = Integer.parseInt(sc.nextLine().trim());
+            stockQuantity =sc.nextInt();
             if (stockQuantity == 0) {
                 showMarket();
             }
             try {
-               transactionService.buyStock(stockSymbol, stockQuantity, logedInUser);
+               transactionService.buyStock(stockSymbol, stockQuantity, logedInUser.getId());
                     System.out.println("Stock has been successfully purchased");
                     showMarket();
             } catch (Exception e) {
@@ -285,7 +295,7 @@ public class StockApplication {
             }
 
             try {
-                 transactionService.sellStock(stockSymbol, quantity, logedInUser);
+                 transactionService.sellStock(stockSymbol, quantity, logedInUser.getId());
                  System.out.println("Stock has been successfully sold");
                  showMarket();
             } catch (Exception e) {

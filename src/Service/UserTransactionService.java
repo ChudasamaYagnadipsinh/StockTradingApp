@@ -13,9 +13,11 @@ import java.util.List;
 public class UserTransactionService implements TransactionService {
     private final TransactionRepository transactionRepository;
     private final StockService stockService;
-    public UserTransactionService(TransactionRepository transactionRepository, StockService stockService) {
+    private final PortfolioService portfolioService;
+    public UserTransactionService(TransactionRepository transactionRepository, StockService stockService,PortfolioService portfolioService) {
         this.transactionRepository = transactionRepository;
         this.stockService = stockService;
+        this.portfolioService = portfolioService;
     }
     @Override
     public List<Transaction> getTransactionsByUserId(int userId) {
@@ -27,47 +29,39 @@ public class UserTransactionService implements TransactionService {
     }
 
     @Override
-    public void buyStock(String stockSymbol,int quantity,User user){
+    public void buyStock(String stockSymbol,int quantity,int userId){
         if(quantity<=0){
             throw new IllegalArgumentException("Quantity should be greater than 0");
         }
         BigDecimal buyingPrice = stockService.getStockPrice(stockSymbol);
         BigDecimal purchaseAmount = buyingPrice.multiply(BigDecimal.valueOf(quantity));
-        Portfolio portfolio = user.getPortfolio();
-        if(portfolio.getAvailableFund().compareTo(purchaseAmount)<0){
+        BigDecimal availableFunds = portfolioService.getAvailableFunds(userId);
+        if(availableFunds.compareTo(purchaseAmount)<0){
             throw new InsufficientFundsException("Insufficient fund");
         }
         Stock stock = stockService.getStock(stockSymbol);
-        Transaction transaction = new Transaction(stock, TransactionType.BUY,quantity,buyingPrice, user.getId(),purchaseAmount);
+        Transaction transaction = new Transaction(stock, TransactionType.BUY,quantity,buyingPrice, userId,purchaseAmount);
         addTransaction(transaction);
-        portfolio.addHolding(stockSymbol,quantity);
-        portfolio.decreaseAvailableFund(purchaseAmount);
+        portfolioService.addHolding(userId,stockSymbol,quantity);
+        portfolioService.decreaseAvailableFunds(userId,purchaseAmount);
     }
 
     @Override
-    public void sellStock(String stockSymbol, int quantity, User user){
+    public void sellStock(String stockSymbol, int quantity, int userId){
         if(quantity<=0){
             throw new RuntimeException("Quantity should be greater than 0");
         }
         BigDecimal sellingPrice = stockService.getStockPrice(stockSymbol);
-        Portfolio portfolio = user.getPortfolio();
-        int heldQuantity= portfolio.getHoldingByStockSymbol(stockSymbol).orElse(0);
+        int heldQuantity= portfolioService.getHeldQuantity(userId,stockSymbol);
 
         if(heldQuantity<quantity){
             throw new IllegalArgumentException("Provided Sell quantity is greater that available quantity");
         }
         BigDecimal sellingAmount = sellingPrice.multiply(BigDecimal.valueOf(quantity));
         Stock stock =  stockService.getStock(stockSymbol);
-        Transaction transaction = new Transaction(stock,TransactionType.SELL,quantity,sellingPrice, user.getId(),sellingAmount);
+        Transaction transaction = new Transaction(stock,TransactionType.SELL,quantity,sellingPrice, userId,sellingAmount);
         addTransaction(transaction);
-        portfolio.removeHolding(stockSymbol,quantity);
-        portfolio.increaseAvailableFund(sellingAmount);
-    }
-    @Override
-    public void increaseAvailabaleFunds(BigDecimal amount,User user){
-        if(amount.compareTo(BigDecimal.ZERO)<=0){
-            throw new IllegalArgumentException("Amount should be greater than 0");
-        }
-        user.getPortfolio().increaseAvailableFund(amount);
+        portfolioService.removeHolding(userId,stockSymbol,quantity);
+        portfolioService.increaseAvailableFunds(userId,sellingAmount);
     }
 }
