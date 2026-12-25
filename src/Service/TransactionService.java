@@ -1,9 +1,7 @@
 package Service;
 
 import Entity.Transaction;
-import Entity.User;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 public interface TransactionService {

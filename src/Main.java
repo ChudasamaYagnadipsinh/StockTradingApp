@@ -23,7 +23,7 @@ public class Main {
         UserTransactionService transactionService = new UserTransactionService(transactionRepository, stockServiceImpl,portfolioService);
 
         stockRepository.clearAllFiles();
-        StockValueGenerator stockValueGenerator = new StockValueGenerator();
+        StockValueGenerator stockValueGenerator = new StockValueGenerator(stockRepository);
 
         ScheduledExecutorService executor = Executors.newScheduledThreadPool(3);
         stockRepository.getAllStocks().keySet().forEach((stockSymbol) -> {

@@ -47,6 +47,9 @@ public class Portfolio {
 
     public void removeHolding(String stockSymbol, int stockQuantity) {
         holdings.merge(stockSymbol, stockQuantity, Math::subtractExact);
+        if(holdings.get(stockSymbol) == 0){
+            holdings.remove(stockSymbol);
+        }
     }
 
     public int getStockHoldings(String stockSymbol) {

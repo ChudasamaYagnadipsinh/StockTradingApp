@@ -28,7 +28,7 @@ public class UserRepository {
         users.add(user);
     }
     public Optional<User> getUser(String email,String password) {
-        return Optional.ofNullable(users.stream().filter(u->u.getEmail().equals(email) && u.getPassword().equals(password)).findFirst().orElse(null));
+        return users.stream().filter(u->u.getEmail().equals(email) && u.getPassword().equals(password)).findFirst();
     }
     public User getUserById(int id) {
         return users.stream().filter(u->u.getId()==id).findFirst().orElse(null);
