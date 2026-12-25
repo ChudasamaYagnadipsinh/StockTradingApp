@@ -5,6 +5,8 @@ import Entity.Transaction;
 import Enums.TransactionType;
 import Repository.TransactionRepository;
 import exceptions.InsufficientFundsException;
+import exceptions.InsufficientStockQuantityException;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -47,13 +49,13 @@ public class UserTransactionService implements TransactionService {
     @Override
     public void sellStock(String stockSymbol, int quantity, int userId){
         if(quantity<=0){
-            throw new RuntimeException("Quantity should be greater than 0");
+            throw new IllegalArgumentException("Quantity should be greater than 0");
         }
         BigDecimal sellingPrice = stockService.getStockPrice(stockSymbol);
         int heldQuantity= portfolioService.getHeldQuantity(userId,stockSymbol);
 
         if(heldQuantity<quantity){
-            throw new IllegalArgumentException("Provided Sell quantity is greater that available quantity");
+            throw new InsufficientStockQuantityException("Provided Sell quantity is greater that available quantity");
         }
         BigDecimal sellingAmount = sellingPrice.multiply(BigDecimal.valueOf(quantity));
         Stock stock =  stockService.getStock(stockSymbol);

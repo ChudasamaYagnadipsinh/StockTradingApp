@@ -3,6 +3,8 @@ import Entity.Stock;
 import Entity.Transaction;
 import Entity.User;
 import Service.*;
+import exceptions.InsufficientFundsException;
+import exceptions.InsufficientStockQuantityException;
 
 
 import java.math.BigDecimal;
@@ -98,7 +100,7 @@ public class StockApplication {
             System.out.println("4. Back");
 
             System.out.print("\nEnter your choice : ");
-        while (true) {
+        while(true) {
             int choice = readInt();
 
             switch (choice) {
@@ -236,6 +238,7 @@ public class StockApplication {
     }
 
     public void increaseFunds() {
+        clearScreen();
         while (true) {
             try {
                 System.out.print("Enter amount You want to Add OR zero(0) FOR BACK: ");
@@ -276,7 +279,7 @@ public class StockApplication {
                transactionService.buyStock(stockSymbol, stockQuantity, logedInUser.getId());
                     System.out.println("Stock has been successfully purchased");
                     showMarket();
-            } catch (Exception e) {
+            } catch (InsufficientFundsException e) {
                 System.out.println(e.getMessage());
             }
         }
@@ -296,7 +299,7 @@ public class StockApplication {
                  transactionService.sellStock(stockSymbol, quantity, logedInUser.getId());
                  System.out.println("Stock has been successfully sold");
                  showMarket();
-            } catch (Exception e) {
+            } catch (InsufficientStockQuantityException e) {
                 System.out.println(e.getMessage());
             }
         }
